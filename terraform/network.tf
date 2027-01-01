@@ -3,7 +3,7 @@
 resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
 
-  # EC2 の固定の IP アドレスに付く DNS 名を使えるようにする（段階4で CloudFront の転送先にする）
+  # EC2 の固定の IP アドレスに付く DNS 名を使えるようにする（CloudFront の転送先にする）
   enable_dns_hostnames = true
 
   tags = { Name = "${var.project_name}-vpc" }

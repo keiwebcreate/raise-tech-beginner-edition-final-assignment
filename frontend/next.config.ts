@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Laravel（API）の住所。開発は php85 artisan serve の 8000（詳細設計書 3.2・3.3）
+// Laravel（API）の住所。開発は backend/serve.ps1 で起動する 8000（詳細設計書 3.2・3.3）
 const apiOrigin = process.env.API_ORIGIN ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {

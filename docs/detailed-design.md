@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.10 |
+| 版 | 1.11 |
 | 作成日 | 2026-11-03 |
 | 状態 | 確定 |
 
@@ -86,7 +86,7 @@
 | 入れ物 | `compose.yaml`（ルート）。プロジェクト名 `recipebox` |
 | DB | `recipe_app`（開発用）、`recipe_app_test`（テスト用） |
 | ユーザー | `recipe_app_user` |
-| パスワード | Windows のユーザー環境変数 `RECIPE_DB_PASSWORD`（中身は本人だけが知る）。`compose.yaml` と Laravel の `.env` がこれを読む |
+| パスワード | Windows のユーザー環境変数 `RECIPE_DB_PASSWORD`（中身は本人だけが知る）。`compose.yaml` と Laravel の `config/database.php` がこれを直接読む（`.env` には書かない） |
 | 文字コード・照合順序 | `utf8mb4`・`utf8mb4_ja_0900_as_cs`（サーバーの初期値として設定） |
 | データ | Docker のボリュームに保存（`docker compose stop` では消えない） |
 
@@ -96,7 +96,9 @@
 /
 ├─ backend/            Laravel（API）
 ├─ frontend/           Next.js（画面）
-├─ infra/terraform/    AWS の構成（デプロイの工程で作る）
+├─ terraform/          AWS の構成
+├─ deploy/             EC2 の準備と配置の手順、Nginx などの設定
+├─ docker/             開発用の MySQL の準備（テスト用の DB を作る SQL）
 ├─ docs/               設計書・モックアップ
 ├─ .github/workflows/  GitHub Actions（自動テスト・自動デプロイ）
 ├─ compose.yaml        開発用の MySQL
@@ -123,9 +125,8 @@ app/
 │   │   ├─ MeController.php         A-04 持ち主・A-05 パスワード変更
 │   │   ├─ CategoryController.php   A-06
 │   │   ├─ TagController.php        A-07
-│   │   ├─ RecipeController.php     A-08〜A-12
+│   │   ├─ RecipeController.php     A-08〜A-12・A-15 複製
 │   │   ├─ FavoriteController.php   A-13・A-14
-│   │   ├─ RecipeCopyController.php A-15
 │   │   └─ CookingLogController.php A-16〜A-18
 │   ├─ Requests/                  入力チェック（Form Request）
 │   │   ├─ LoginRequest.php
@@ -167,7 +168,7 @@ app/
 | Unicode の正規化（NFKC）。全角の英数字・記号を半角に、半角カタカナを全角に | `ｼﾞｬｶﾞｲﾓ` → `ジャガイモ`、`Ｔｏｍａｔｏ` → `Tomato`、`大さじ２` → `大さじ2` |
 | 前後の空白を取る。続く空白を1つにまとめる | `　肉じゃが ` → `肉じゃが` |
 
-- **使う項目**：料理名、よみがな、材料名、分量、タグ名、検索のキーワード（`q`）。作り方の文章とメモは、書いたままを残す（「①」が「1」になるなどを避ける）
+- **使う項目**：料理名、よみがな、材料名、分量、タグ名、検索のキーワード（`q`）。作り方の文章とメモは、前後の空白を取るだけで（Laravel の標準の動き）、文字は書いたままを残す（「①」が「1」になるなどを避ける）
 - 保存する前（Form Request の `prepareForValidation`）にそろえる。そろえた後の文字で長さを数える
 - 英字の大文字・小文字：検索では両方を小文字にして比べる（`LOWER(列) LIKE LOWER(?)`）。タグの「同じ名前か」も小文字で比べる
 - 検索のキーワードの `%`・`_`（LIKE の特別な記号）は、ただの文字として扱う
@@ -190,7 +191,7 @@ app/
 
 - 料理名・よみがな・材料名のどれかに、キーワードが含まれるレシピ（材料は `EXISTS` で探す）
 - 条件（カテゴリ・タグ・お気に入り・調理時間）は、送られたものだけを `AND` でつなぐ
-- 最後に作った日は、`cooking_logs` から「レシピごとの最大の日付」を数えて並び替えと表示に使う（テーブル設計書 3.3）
+- 最後に作った日は、`cooking_logs` から「レシピごとの最大の日付」を数えて並び替えに使う（テーブル設計書 3.3）。API は日付も返すが、一覧の画面には出さない（画面設計書 S-02）
 - 一覧の1件に要るタグ・カテゴリは、まとめて読み込む（Eloquent の `with`）。1件ずつ問い合わせない（N+1 問題を防ぐ）
 - `category_id`・`tag_id` は、数かどうかだけを確かめる。タグは使われなくなると消えるので、消えたタグの URL を開いてもエラーにせず0件にする
 - `page` は 1000000 までとする。とても大きな数は、読み飛ばす件数の計算があふれる
@@ -273,12 +274,11 @@ src/
 │   └─ error.tsx                   S-07（500。(main) の外で起きたとき）
 ├─ features/                     機能ごと
 │   ├─ auth/                       ログイン・ログアウト・パスワード変更
-│   ├─ recipes/                    一覧・詳細・フォーム（部品・API の呼び出し・TanStack Query の関数）
-│   └─ cooking-logs/               作った記録
+│   └─ recipes/                    一覧・詳細・フォーム・作った記録（部品・確認ダイアログ・API の呼び出し・TanStack Query の関数）
 ├─ shared/
 │   ├─ api/client.ts               API を呼ぶ唯一の関数（5.3）
 │   ├─ api/types.ts                API の型（API 設計書のとおり）
-│   ├─ components/                 ヘッダー・確認ダイアログなど共通の部品
+│   ├─ components/                 ヘッダー・ロゴ・エラー画面など共通の部品
 │   └─ theme.ts                    Mantine のテーマ（色・書体）
 └─ proxy.ts                      ログインしていない人をログイン画面へ（5.4）
 ```
@@ -386,9 +386,9 @@ src/
 | 名前 | いつ | 内容 |
 |---|---|---|
 | `ci.yml` | PR を作った・更新したとき、main に入ったとき | backend（PHP 8.5・MySQL 8.4：Pint・Larastan・Pest）、frontend（Node.js 24：Biome・型・Vitest・ビルド）、e2e（両方を起動して Playwright） |
-| `deploy.yml` | main に入り、`ci.yml` が成功したとき | 7章のデプロイ（AWS の構築が済んでから作る） |
+| `deploy.yml` | main に入り、`ci.yml` が成功したとき。手でも動かせる（`workflow_dispatch`、main だけ） | 7章のデプロイ。AWS の環境を消したので、今は止めてある |
 
-- main の保護に「`ci.yml` の成功が必要」を足す（backend・frontend・e2e の3つのジョブ）
+- main の保護で「`ci.yml` の成功」を必須にしている（backend・frontend・e2e の3つのジョブ）
 - MySQL は開発と同じ `compose.yaml` で起動する。GitHub Actions の `services`（ジョブと一緒に起動する仕組み）では、照合順序を決める起動オプションと、テスト用の DB を作る最初の SQL を渡せないため。パスワードは実行のたびに捨てる DB 用の値を `ci.yml` に書く（秘密の情報ではない）
 
 ---
@@ -409,7 +409,9 @@ src/
 ├─ releases/<コミットの番号>-<時刻>/   版ごとのフォルダ（新しいものを3つまで残す）
 ├─ current → releases/<今の版>  いま使っている版を指す印（シンボリックリンク）
 └─ shared/
-    ├─ .env                    Parameter Store から作る
+    ├─ .env                    Laravel の設定。Parameter Store などから作る
+    ├─ next.env                Next.js の設定（`API_ORIGIN`・`APP_URL`）
+    ├─ rds-ca.pem              RDS の証明書（DB との通信を確かめる）
     └─ storage/                Laravel のログ・キャッシュ（版をまたいで使う）
 ```
 
@@ -424,7 +426,7 @@ src/
 5. `php artisan migrate --force`（DB の変更）と、カテゴリの登録
 6. `current` を新しい版に付け替える
 7. PHP-FPM と Next.js（systemd）を再起動する
-8. `GET /api/me` が 401、`/login` が 200、`/` が 307 を返すことを確かめる。だめなら `current` を前の版に戻して、失敗を知らせる
+8. `GET /api/me` が 401、`/login` が 200、`/` が 307 を返すことと、秘密のヘッダーを付けないと 403 で断られることを確かめる。だめなら `current` を前の版に戻して、失敗を知らせる
 
 - Next.js の `proxy.ts` は、Nginx の EC2 の中だけの入口（`127.0.0.1:8081`）から Laravel を呼ぶ
 - GitHub Actions は、EC2 と同じ ARM の環境（`ubuntu-24.04-arm`）でビルドする
@@ -441,11 +443,13 @@ src/
 | `APP_ENV`・`APP_DEBUG` | `production`・`false` | デプロイの手順書 |
 | `APP_KEY` | 秘密 | Parameter Store |
 | `APP_URL` | `https://xxxx.cloudfront.net` | Parameter Store |
-| `DB_HOST`・`DB_DATABASE`・`DB_USERNAME` | RDS の接続先 | Parameter Store |
+| `DB_HOST`・`DB_PORT`・`DB_DATABASE`・`DB_USERNAME` | RDS の接続先 | Parameter Store |
 | `DB_PASSWORD` | 秘密 | Parameter Store |
 | `SESSION_DRIVER`・`SESSION_SECURE_COOKIE` | `database`・`true` | デプロイの手順書 |
 | `SANCTUM_STATEFUL_DOMAINS` | CloudFront の住所 | Parameter Store |
-| `FILESYSTEM_DISK`・`AWS_BUCKET` | `s3`・写真用バケット | Parameter Store |
+| `FILESYSTEM_DISK` | `s3` | デプロイの手順書 |
+| `AWS_BUCKET`・`AWS_DEFAULT_REGION` | 写真用バケット・`ap-southeast-2` | Parameter Store |
+| `ORIGIN_SECRET` | 秘密（CloudFront が付ける秘密のヘッダーの値） | Parameter Store。`.env` には入れず、Nginx の設定に入れる |
 
 - AWS の鍵は書かない。EC2 の役割（IAM）で S3 を使う
 - Next.js のサーバーにも環境変数 `API_ORIGIN`（Laravel の住所）と `APP_URL`（CloudFront の住所）を渡す。`proxy.ts` が使う（5.4）
@@ -488,3 +492,4 @@ src/
 | 1.8 | 2026-11-07 | デプロイの実装に合わせて、7.2・7.3 を更新 |
 | 1.9 | 2026-11-07 | CloudFront の実装に合わせて、4.4（本番の接続元の IP）を更新 |
 | 1.10 | 2027-01-02 | 5.5 に、表示したあとの取り直しに失敗したときの決まりを追加。表紙の版を履歴に合わせた |
+| 1.11 | 2027-01-02 | 実装に合わせて、3.4・3.5・4.1・4.3・4.5・5.1・6.3・7.2・7.3・8章を訂正 |

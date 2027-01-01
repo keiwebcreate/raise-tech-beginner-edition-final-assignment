@@ -40,7 +40,7 @@ https://github.com/user-attachments/assets/e3b9eaf1-ffc7-4804-bf6f-7a77df246bab
 |---|---|
 | レシピ | 登録・一覧・詳細・編集・削除、複製、お気に入り（★） |
 | レシピの中身 | 料理名、カテゴリ、タグ、何人分、調理時間、材料（名前＋分量）、作り方（手順）、メモ、完成写真1枚 |
-| 探す | 料理名・材料名でのキーワード検索、カテゴリ・タグ・調理時間・お気に入りでの絞り込み（組み合わせ可）、並び替え、20件ずつのページ分け |
+| 探す | 料理名・よみがな・材料名でのキーワード検索、カテゴリ・タグ・調理時間・お気に入りでの絞り込み（組み合わせ可）、並び替え、20件ずつのページ分け |
 | 表示 | 一覧はタイル（写真が大きい）とリストを切り替え。スマホ（横幅 320px〜）とパソコンの両方に対応。ダークモードは端末の設定に合わせる |
 | 分類 | カテゴリは固定の12個（主菜・副菜・汁物など）、タグは自由に追加（入力すると新しいタグになり、使われなくなると自動で消える） |
 | 作った記録 | 「作った」ボタンで日付とひとことメモを残す。作った回数・最後に作った日を表示 |
@@ -176,7 +176,24 @@ Windows 11 で作っています。くわしくは [詳細設計書 3章](docs/d
 | Laravel の書き方（Pint）・型（Larastan） | `php85 vendor/bin/pint --test`・`php85 vendor/bin/phpstan analyse` |
 | Next.js のテスト（Vitest） | `npm test` |
 | Next.js の書き方・型（Biome・TypeScript） | `npm run lint`・`npm run typecheck` |
-| 通しのテスト（Playwright） | `npx playwright install`（最初の1回）→ 3つを起動し、環境変数 `E2E_OWNER_EMAIL`・`E2E_OWNER_PASSWORD` に持ち主のメールアドレスとパスワードを入れて `npm run e2e` |
+| 通しのテスト（Playwright） | `npx playwright install`（最初の1回）→ 下の手順で3つを起動し、`npm run e2e` |
+
+通しのテストは、レシピを登録したり、持ち主のパスワードを一時的に変えたりします。開発用の DB を変えないよう、**テスト用の DB（`recipe_app_test`）につないで**動かします。
+
+```powershell
+# backend/ で：テスト用の DB を準備して、Laravel を起動する
+$env:DB_DATABASE = 'recipe_app_test'
+php85 artisan migrate --seed
+php85 artisan app:create-owner   # 通しのテスト用の持ち主を作る
+pwsh ./serve.ps1
+
+# frontend/ で：Next.js を起動したあと、別の窓で
+$env:E2E_OWNER_EMAIL = '（作った持ち主のメールアドレス）'
+$env:E2E_OWNER_PASSWORD = '（作った持ち主のパスワード）'
+npm run e2e
+```
+
+Pest（`php85 artisan test`）を動かすとテスト用の DB は空になるので、そのあとは準備からやり直します。
 
 ## 作った人
 

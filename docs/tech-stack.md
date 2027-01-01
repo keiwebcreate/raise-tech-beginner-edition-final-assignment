@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.2 |
+| 版 | 1.3 |
 | 作成日 | 2026-11-03 |
 | バージョンの確認日 | 2026-11-03 |
 
@@ -25,14 +25,14 @@
 | 技術 | 役割 | バージョン | 補足 |
 |---|---|---|---|
 | Next.js | 画面を作る枠組み（フレームワーク） | 16.4 系（16.4.4） | 本番では Node.js のサーバーとして動かす（3章） |
-| React | Next.js の土台になる部品の仕組み | 19.3 系（19.3.1） | Next.js と一緒に入る。初級編でも使ったが、Next.js の一部として使うので条件には反しない |
+| React | Next.js の土台になる部品の仕組み | 19.3 系（19.3.0） | Next.js と一緒に入る。初級編でも使ったが、Next.js の一部として使うので条件には反しない |
 | Node.js | Next.js を動かす実行環境 | **24 系 LTS**（24.22.2） | 長期サポート版。サポートは 2028-04-30 まで。Amazon Linux 2023 に 26 がまだないため、開発と本番をそろえて 24 にした（詳細設計書 2.2）。パソコンは fnm で切り替える |
 | TanStack Query | API から取ってきたデータの係（キャッシュ・取り直し） | 5 系（5.105.3） | 詳細設計書 5.5 |
 | @dnd-kit/react | 材料・手順の並び替え（ドラッグ＆ドロップ） | 0.5 系（0.5.3） | 1.0 前の版。詳細設計書 5.2 |
 | Biome | 画面のコードの書き方のそろえとチェック | 2.6 系（2.6.4） | |
 | TypeScript | 型のある JavaScript。入力の間違いを書いている段階で見つけられる | 7.0 系（7.0.2） | 言語なので、初級編と同じでも条件には反しないと判断 |
-| Mantine | 画面の部品集（ボタン・入力欄・タグ入力・ページ分け・確認ダイアログ・通知など） | 9.7 系（9.7.4） | 見た目の土台にする。React 19.2 以上に対応。写真のドラッグ＆ドロップは @mantine/dropzone、日付の選択は @mantine/dates、通知は @mantine/notifications（いずれも 9.7.4）を使う予定 |
-| CSS Modules | Mantine の見た目の調整、独自の部品のデザイン | Next.js に最初から入っている | クラス名が画面どうしでぶつからない、ふつうの CSS。Tailwind CSS は使わない |
+| Mantine | 画面の部品集（ボタン・入力欄・タグ入力・ページ分け・確認ダイアログ・通知など） | 9.7 系（9.7.4） | 見た目の土台にする。React 19.2 以上に対応。写真のドラッグ＆ドロップは @mantine/dropzone、日付の選択は @mantine/dates、通知は @mantine/notifications（いずれも 9.7.4）を使う。日付の部品は dayjs（1.11.23）の上で動く |
+| CSS Modules | Mantine の見た目の調整、独自の部品のデザイン | Next.js に最初から入っている | Mantine の書き方を使えるよう postcss-preset-mantine（1.18.0）を足している。クラス名が画面どうしでぶつからない、ふつうの CSS。Tailwind CSS は使わない |
 
 ### 2.2 サーバー（バックエンド）
 
@@ -44,6 +44,7 @@
 | Composer | PHP の部品（ライブラリ）を入れる道具 | 2.11 系（2.11.1） | パソコンでは Laravel Herd に入っているものを使う |
 | Laravel Herd | パソコンで PHP 8.5 と Composer を動かす道具（Laravel 公式） | 最新 | 詳細設計書 3.1 |
 | Intervention Image | 写真の縮小と WebP への変換 | 4 系（4.4.1） | PHP の `gd` を使う |
+| league/flysystem-aws-s3-v3 | Laravel から S3 に写真を保存する部品 | 3 系（3.35.3） | 本番だけで使う |
 | Laravel Pint・Larastan | サーバーのコードの書き方のそろえ・型のチェック | 1.32・3.14 | |
 
 ### 2.3 データベース
@@ -58,11 +59,11 @@
 |---|---|---|
 | CloudFront | 入口。HTTPS を受け持ち、EC2 へ中継する | 独自ドメインは使わず、`xxxx.cloudfront.net` の URL で HTTPS にする。ほぼ無料（無料枠の範囲） |
 | EC2 | アプリを動かすサーバー | OS は Amazon Linux 2023（サポートは 2029-06-30 まで） |
-| Nginx | EC2 の中の入口。画面と API への振り分け | 1.30 系（安定版）を目安。Amazon Linux 2023 で入れられる版を使う |
+| Nginx | EC2 の中の入口。画面と API への振り分け | Amazon Linux 2023 で入れられる版を使う |
 | RDS | MySQL を動かす | MySQL 8.4 系。自動バックアップ7日分 |
 | S3 | 写真の保存先、デプロイするファイルの置き場所 | どちらも公開しない |
 | Systems Manager | EC2 へのログイン（Session Manager）、デプロイの命令（Run Command）、秘密の情報の保存（Parameter Store） | SSH は使わない。詳しくは [AWS 構成設計書](aws-design.md) |
-| Terraform | AWS の部品を、ファイルに書いて作る・消す | 版は環境構築のときに最新を調べる |
+| Terraform | AWS の部品を、ファイルに書いて作る・消す | Terraform 1.14 以上、AWS を操作する部品（プロバイダー）は 6 系（6.72.0） |
 
 ### 2.5 テスト
 
@@ -125,3 +126,4 @@ EC2（Amazon Linux 2023）
 | 1.0 | 2026-11-03 | ログイン（Sanctum の SPA 認証）、テストの道具、HTTPS（CloudFront）、Next.js の動かし方を決め、本番の構成（3章）を追加。未決定の項目がなくなったので確定 |
 | 1.1 | 2026-11-03 | AWS 構成設計に合わせ、Systems Manager と Terraform を 2.4 に追加 |
 | 1.2 | 2026-11-03 | 詳細設計に合わせ、Node.js を 24 に変更。TanStack Query・@dnd-kit/react・Biome・Laravel Herd・Intervention Image・Pint・Larastan を追加 |
+| 1.3 | 2027-01-02 | 実際に入れた版に合わせて、React を 19.3.0 に訂正し、Terraform の版を記載。dayjs・postcss-preset-mantine・league/flysystem-aws-s3-v3 を追加 |
