@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | API の道筋（API 設計書 2章）。URL の頭の /api は Laravel が自動で付ける
-| 機能ごとのイシューで、残りの API をここに足していく
 | A-01（/sanctum/csrf-cookie）は Sanctum が用意する
 */
 

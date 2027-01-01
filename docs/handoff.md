@@ -13,13 +13,13 @@
 
 | 文書 | 版 | 状態 |
 |---|---|---|
-| [requirements.md](requirements.md)（要件定義書） | 1.1 | よみがなを追加（2026-11-03） |
-| [tech-stack.md](tech-stack.md)（技術スタック） | 1.2 | 確定（2026-11-03） |
-| [screen-design.md](screen-design.md)（画面設計書）＋ [mockups/](mockups/index.html) | 1.2 | 見た目を作り直し（#8）、よみがなを追加（#10） |
+| [requirements.md](requirements.md)（要件定義書） | 1.2 | 実装の結果に合わせて更新（2027-01-02） |
+| [tech-stack.md](tech-stack.md)（技術スタック） | 1.3 | 実際の版に合わせて更新（2027-01-02） |
+| [screen-design.md](screen-design.md)（画面設計書）＋ [mockups/](mockups/index.html) | 1.6 | 実装に合わせて訂正（2027-01-02） |
 | [database-design.md](database-design.md)（テーブル設計書） | 1.1 | 照合順序を変更（2026-11-03） |
-| [api-design.md](api-design.md)（API 設計書） | 1.0 | 確定（2026-11-03） |
-| [aws-design.md](aws-design.md)（AWS 構成設計書） | 1.4 | 段階3の実装に合わせて更新（2026-11-07） |
-| [detailed-design.md](detailed-design.md)（詳細設計書） | 1.8 | デプロイの実装に合わせて追記（2026-11-07） |
+| [api-design.md](api-design.md)（API 設計書） | 1.1 | 実装に合わせて追記（2027-01-02） |
+| [aws-design.md](aws-design.md)（AWS 構成設計書） | 1.6 | 環境を消したことを追記（2027-01-02） |
+| [detailed-design.md](detailed-design.md)（詳細設計書） | 1.11 | 実装に合わせて訂正（2027-01-02） |
 
 ## GitHub の設定
 
@@ -34,7 +34,7 @@
 - `.claude/skills/frontend-design/`：公式の frontend-design スキル
 - claude-security プラグイン：CLI の `claude plugin install claude-security@claude-plugins-official --scope user` で導入済み（VS Code の拡張では `/plugin` が使えない）
 
-## 今の状態（2026-11-07）
+## 今の状態（2027-01-02）
 
 - 要件定義が完了（イシュー #1・PR #2）
 - 基本設計の前半が完了（イシュー #3）：技術スタック 版1.0、画面設計書 版1.0、モックアップ
@@ -60,6 +60,7 @@
 - AWS 段階2が完了（イシュー #48）：RDS・S3 2つ・Parameter Store・EC2 の権限。S3 の部品 `league/flysystem-aws-s3-v3` を追加。Symfony を脆弱性の修正版 8.1.11 に更新
 - AWS 段階3が完了（イシュー #50）：`deploy.yml`・`deploy/`、デプロイ専用の IAM ユーザー、本番の持ち主（ユーザーが作成）
 - AWS 段階4が完了（イシュー #53）：CloudFront、秘密のヘッダー、本当の接続元の IP。ユーザーがブラウザでログイン・写真つきの登録・表示・ログアウトを確認。**公開まで全部終わり**
+- 提出のあとの見直し（2027-01-02）：編集中の入力が消える不具合を修正（イシュー #61）、設計書・README の食い違いと古い記載を訂正（イシュー #63）
 
 ## 開発環境のメモ（詳細設計書 3章・README「開発環境の作り方」）
 

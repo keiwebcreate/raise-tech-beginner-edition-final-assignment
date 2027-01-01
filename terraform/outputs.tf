@@ -29,6 +29,6 @@ output "deploy_user" {
 }
 
 output "ec2_public_dns" {
-  description = "固定の IP アドレスの DNS 名（段階4で CloudFront の転送先にする）"
+  description = "固定の IP アドレスの DNS 名（CloudFront の転送先）"
   value       = aws_eip.app.public_dns
 }
