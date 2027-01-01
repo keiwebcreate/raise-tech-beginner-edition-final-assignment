@@ -11,8 +11,9 @@ export function useRecipe(id: number) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();
     }
+    // 読み込み済みなら、読み直しに失敗してもそのまま見せる（編集中の入力を消さない）。
     // 401 は、共通の関数がログイン画面へ移す
-    if (!(error instanceof ApiError && error.status === 401)) {
+    if (!data && !(error instanceof ApiError && error.status === 401)) {
       throw error;
     }
   }
