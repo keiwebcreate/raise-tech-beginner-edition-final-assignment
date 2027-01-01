@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Component, type ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -282,6 +282,43 @@ it("そのほかのエラーは、エラーの画面に任せる", async () => {
   expect(await screen.findByText("エラーが起きました")).toBeInTheDocument();
   expect(notFound).not.toHaveBeenCalled();
 });
+
+it("表示したあとの読み直しに失敗しても、今の内容を見せておく", async () => {
+  apiFetchMock.mockResolvedValueOnce(recipe);
+  render(<RecipeDetail id={12} />);
+  await screen.findByRole("heading", { level: 1, name: "肉じゃが" });
+
+  apiFetchMock.mockRejectedValueOnce(new ApiError(500, "エラーが起きました"));
+  await reloadByFocus();
+
+  await waitFor(() => expect(apiFetchMock).toHaveBeenCalledTimes(2));
+  expect(
+    screen.getByRole("heading", { level: 1, name: "肉じゃが" }),
+  ).toBeInTheDocument();
+});
+
+it("表示したあとの読み直しで、なくなったとわかれば 404 の画面にする", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  apiFetchMock.mockResolvedValueOnce(recipe);
+  render(
+    <CatchError>
+      <RecipeDetail id={12} />
+    </CatchError>,
+  );
+  await screen.findByRole("heading", { level: 1, name: "肉じゃが" });
+
+  apiFetchMock.mockRejectedValueOnce(new ApiError(404, "見つかりません"));
+  await reloadByFocus();
+
+  expect(await screen.findByText("NEXT_NOT_FOUND")).toBeInTheDocument();
+});
+
+// 別のタブから戻ったときと同じ合図を送る
+async function reloadByFocus() {
+  await act(async () => {
+    window.dispatchEvent(new Event("visibilitychange"));
+  });
+}
 
 // 画面が投げたエラーを受け止める（本番では not-found.tsx・error.tsx の役目）
 class CatchError extends Component<

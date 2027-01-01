@@ -1,7 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { apiFetch } from "@/shared/api/client";
+import { ApiError, apiFetch } from "@/shared/api/client";
 import type { Recipe } from "@/shared/api/types";
 import { render } from "@/shared/test/render";
 import { RecipeEdit } from "./RecipeEdit";
@@ -138,4 +138,26 @@ it("変えてやめると、確かめてから詳細へ戻る", async () => {
 
   await user.click(screen.getByRole("button", { name: "変更を捨てる" }));
   expect(push).toHaveBeenCalledWith("/recipes/12");
+});
+
+it("編集中の読み直しに失敗しても、書きかけの入力を残す", async () => {
+  const user = userEvent.setup();
+  render(<RecipeEdit id={12} copied={false} />);
+  await user.type(await screen.findByLabelText(/料理名/), "改");
+
+  const reload = Promise.reject(new ApiError(500, "エラーが起きました"));
+  reload.catch(() => {});
+  apiFetchMock.mockClear();
+  apiFetchMock.mockReturnValue(reload);
+  // 別のタブから戻ったときと同じ合図を送る
+  await act(async () => {
+    window.dispatchEvent(new Event("visibilitychange"));
+  });
+
+  await waitFor(() =>
+    expect(apiFetchMock).toHaveBeenCalledWith("/api/recipes/12", {
+      quiet: true,
+    }),
+  );
+  expect(screen.getByLabelText(/料理名/)).toHaveValue("肉じゃが改");
 });
