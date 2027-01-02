@@ -105,7 +105,7 @@ test("複製すると、確かめてからコピーの編集画面を開き、�
   const dialog = page.getByRole("dialog", {
     name: "このレシピを複製しますか？",
   });
-  await expect(dialog).toContainText(`「${name}（コピー）」を作り`);
+  await expect(dialog).toContainText(`「${name}(コピー)」を作り`);
 
   await dialog.getByRole("button", { name: "やめる" }).click();
   await expect(dialog).toBeHidden();
@@ -123,13 +123,13 @@ test("複製すると、確かめてからコピーの編集画面を開き、�
       name: "レシピを編集（複製したレシピ）",
     }),
   ).toBeVisible();
-  await expect(page.getByLabel(/料理名/)).toHaveValue(`${name}（コピー）`);
+  await expect(page.getByLabel(/料理名/)).toHaveValue(`${name}(コピー)`);
 
   // 変えずにやめると、コピーの詳細に戻る
   await page.getByRole("button", { name: "やめる" }).click();
   await expect(page).toHaveURL(/\/recipes\/\d+$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: `${name}（コピー）` }),
+    page.getByRole("heading", { level: 1, name: `${name}(コピー)` }),
   ).toBeVisible();
 
   await page.goto(`/?q=${encodeURIComponent(name)}`);

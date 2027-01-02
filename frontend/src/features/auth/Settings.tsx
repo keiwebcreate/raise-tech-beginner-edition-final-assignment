@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Stack, TextInput } from "@mantine/core";
+import { Alert, Button, Stack, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -32,6 +32,7 @@ function PasswordSection() {
   const [isReady, setIsReady] = useState(false);
   useEffect(() => setIsReady(true), []);
 
+  const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<PasswordValues>({
     mode: "uncontrolled",
     initialValues: {
@@ -52,7 +53,9 @@ function PasswordSection() {
       });
     },
     onError: (error) => {
-      if (error instanceof ApiError) {
+      // そのほかのエラーは、共通の関数が通知で知らせる
+      if (error instanceof ApiError && error.status === 422) {
+        setFormError(error.message);
         form.setErrors(
           Object.fromEntries(
             Object.entries(error.errors).map(([field, messages]) => [
@@ -67,6 +70,7 @@ function PasswordSection() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFormError(null);
     form.clearErrors();
 
     // パスワードの自動入力の値も送れるよう、入力欄の実際の値を読む
@@ -84,11 +88,17 @@ function PasswordSection() {
       {/* 入力のチェックはサーバーの文言にそろえる（ブラウザの吹き出しを出さない） */}
       <form noValidate onSubmit={handleSubmit}>
         <Stack gap="md" align="flex-start">
+          {formError && (
+            <Alert color="red" className={classes.input}>
+              {formError}
+            </Alert>
+          )}
           <TextInput
             className={classes.input}
             label="今のパスワード"
             type="password"
             autoComplete="current-password"
+            size="md"
             withAsterisk
             name="current_password"
             key={form.key("current_password")}
@@ -100,6 +110,7 @@ function PasswordSection() {
             description="8文字以上"
             type="password"
             autoComplete="new-password"
+            size="md"
             withAsterisk
             name="password"
             key={form.key("password")}
@@ -110,6 +121,7 @@ function PasswordSection() {
             label="新しいパスワード（確認）"
             type="password"
             autoComplete="new-password"
+            size="md"
             withAsterisk
             name="password_confirmation"
             key={form.key("password_confirmation")}

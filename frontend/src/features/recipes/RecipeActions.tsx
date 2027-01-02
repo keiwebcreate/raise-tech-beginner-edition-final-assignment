@@ -91,7 +91,7 @@ export function RecipeActions({ recipe }: { recipe: Recipe }) {
       >
         <Text>
           「{name}
-          （コピー）」を作り、編集画面を開きます。お気に入りと作った記録はコピーしません。
+          (コピー)」を作り、編集画面を開きます。お気に入りと作った記録はコピーしません。
         </Text>
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={copyDialog.close}>

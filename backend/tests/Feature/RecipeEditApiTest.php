@@ -7,6 +7,7 @@ use App\Models\Recipe;
 use App\Models\Step;
 use App\Models\Tag;
 use App\Models\User;
+use App\Support\TextNormalizer;
 
 // レシピの編集・削除・複製（A-11・A-12・A-15）
 
@@ -167,7 +168,7 @@ describe('ログインしているとき', function () {
     });
 
     describe('複製', function () {
-        it('料理名に（コピー）を付け、内容を同じ順番でコピーする', function () {
+        it('料理名に(コピー)を付け、内容を同じ順番でコピーする', function () {
             $recipe = Recipe::factory()->create([
                 'name' => '肉じゃが',
                 'name_kana' => 'にくじゃが',
@@ -183,7 +184,7 @@ describe('ログインしているとき', function () {
 
             $response = $this->postJson("/api/recipes/{$recipe->id}/copy")
                 ->assertCreated()
-                ->assertJsonPath('name', '肉じゃが（コピー）')
+                ->assertJsonPath('name', '肉じゃが(コピー)')
                 ->assertJsonPath('name_kana', 'にくじゃが')
                 ->assertJsonPath('category.id', $recipe->category_id)
                 ->assertJsonPath('servings', 3)
@@ -200,6 +201,13 @@ describe('ログインしているとき', function () {
             // 元のレシピはそのまま
             expect($recipe->refresh()->name)->toBe('肉じゃが')
                 ->and($recipe->ingredients()->count())->toBe(2);
+        });
+
+        it('複製したあと編集で保存しても、付けた文字が変わらない', function () {
+            $recipe = Recipe::factory()->create(['name' => '肉じゃが']);
+            $copied = $this->postJson("/api/recipes/{$recipe->id}/copy")->json('name');
+
+            expect(TextNormalizer::normalize($copied))->toBe($copied);
         });
 
         it('お気に入りと作った記録はコピーしない', function () {
@@ -220,7 +228,7 @@ describe('ログインしているとき', function () {
 
             $this->postJson("/api/recipes/{$recipe->id}/copy")
                 ->assertCreated()
-                ->assertJsonPath('name', str_repeat('あ', $kept).'（コピー）');
+                ->assertJsonPath('name', str_repeat('あ', $kept).'(コピー)');
         })->with([
             'ちょうど100文字になる' => [95, 95],
             '1文字超える' => [96, 95],

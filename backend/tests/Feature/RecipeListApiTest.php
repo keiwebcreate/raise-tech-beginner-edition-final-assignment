@@ -251,6 +251,20 @@ describe('ログインしているとき', function () {
         });
     });
 
+    it('条件の誤りも日本語で知らせる', function (string $key, mixed $value, string $message) {
+        $this->getJson('/api/recipes?'.http_build_query([$key => $value]))
+            ->assertUnprocessable()
+            ->assertJsonPath("errors.{$key}.0", $message);
+    })->with([
+        ['q', str_repeat('あ', 101), 'キーワードは100文字までにしてください'],
+        ['category_id', 0, 'カテゴリは1以上にしてください'],
+        ['tag_id', 0, 'タグは1以上にしてください'],
+        ['favorite', 'abc', 'お気に入りが正しくありません'],
+        ['max_minutes', 20, '調理時間が正しくありません'],
+        ['sort', 'abc', '並び替えが正しくありません'],
+        ['page', 0, 'ページは1から1000000までにしてください'],
+    ]);
+
     it('決まりに合わない条件は 422', function (string $key, mixed $value) {
         $this->getJson('/api/recipes?'.http_build_query([$key => $value]))
             ->assertUnprocessable()
