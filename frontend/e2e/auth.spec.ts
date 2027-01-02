@@ -13,6 +13,15 @@ test("ログインしていないと、ログイン画面に移り、開こう�
   await expect(page.getByLabel("ログイン状態を保持する")).toBeChecked();
 });
 
+test("画面に、守りのヘッダーを付ける", async ({ page }) => {
+  const response = await page.goto("/login");
+
+  const headers = response?.headers() ?? {};
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+});
+
 test("ログインすると、開こうとした画面に戻る", async ({ page }) => {
   await page.goto("/?q=test");
 

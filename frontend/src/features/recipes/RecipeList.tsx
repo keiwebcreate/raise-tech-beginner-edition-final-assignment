@@ -125,6 +125,7 @@ export function RecipeList() {
         <NativeSelect
           className={classes.sort}
           aria-label="並び替え"
+          size="md"
           value={search.sort}
           data={[...RECIPE_SORTS]}
           onChange={(event) =>
@@ -318,6 +319,7 @@ function FilterFields({
     <>
       <NativeSelect
         {...labelProps("カテゴリ")}
+        size="md"
         value={values.categoryId ?? ""}
         data={[
           { value: "", label: allLabel("カテゴリ", "すべて") },
@@ -329,6 +331,7 @@ function FilterFields({
       />
       <NativeSelect
         {...labelProps("タグ")}
+        size="md"
         value={values.tagId ?? ""}
         data={[
           { value: "", label: allLabel("タグ", "すべて") },
@@ -340,6 +343,7 @@ function FilterFields({
       />
       <NativeSelect
         {...labelProps("調理時間")}
+        size="md"
         value={values.maxMinutes ?? ""}
         data={[
           { value: "", label: allLabel("調理時間", "指定なし") },

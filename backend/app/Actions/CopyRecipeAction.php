@@ -10,7 +10,8 @@ use Throwable;
 // レシピの複製（要件定義書 4.3・API 設計書 A-15）。お気に入りと作った記録はコピーしない
 class CopyRecipeAction
 {
-    private const SUFFIX = '（コピー）';
+    // 料理名の保存の決まり（詳細設計書 4.3）に合わせて、かっこは半角
+    private const SUFFIX = '(コピー)';
 
     private const NAME_MAX_LENGTH = 100;
 

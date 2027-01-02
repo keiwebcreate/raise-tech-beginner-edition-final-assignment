@@ -30,6 +30,9 @@ class RecipePhotoStorage
 
     private const URL_MINUTES = 60;
 
+    // この時間ごとに URL を切り替える。その間は同じ URL になり、ブラウザに保存した写真を使い回せる
+    private const URL_WINDOW_MINUTES = 30;
+
     // SaveRecipeRequest の画素数の上限（5000万画素）を gd で開くのに足りる量
     private const MEMORY_LIMIT = '384M';
 
@@ -103,7 +106,13 @@ class RecipePhotoStorage
             return null;
         }
 
-        return $this->disk()->temporaryUrl($directory.'/'.$name, now()->addMinutes(self::URL_MINUTES));
+        $start = now()->floorMinutes(self::URL_WINDOW_MINUTES);
+
+        // start_time と ResponseCacheControl は S3 だけが使う
+        return $this->disk()->temporaryUrl($directory.'/'.$name, $start->copy()->addMinutes(self::URL_MINUTES), [
+            'start_time' => $start,
+            'ResponseCacheControl' => 'private, max-age='.(self::URL_WINDOW_MINUTES * 60),
+        ]);
     }
 
     private function put(string $directory, string $name, string $contents): void

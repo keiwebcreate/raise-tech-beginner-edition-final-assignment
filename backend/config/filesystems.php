@@ -35,7 +35,8 @@ return [
             'root' => storage_path('app/private'),
             'serve' => true,
             'throw' => false,
-            'report' => false,
+            // 失敗しても処理は続け、原因はログに残す（N-32）
+            'report' => true,
         ],
 
         'public' => [
@@ -57,7 +58,8 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
-            'report' => false,
+            // 失敗しても処理は続け、原因はログに残す（N-32）
+            'report' => true,
         ],
 
     ],

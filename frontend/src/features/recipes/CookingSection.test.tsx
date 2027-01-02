@@ -177,6 +177,7 @@ it("サーバーが入力の誤りを返したら、項目の下に出して窓�
   expect(
     await screen.findByText("作った日に未来の日付は選べません"),
   ).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("入力に誤りがあります");
   expect(
     screen.getByRole("dialog", { name: "作った記録を残す" }),
   ).toBeInTheDocument();

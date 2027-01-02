@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Group, Modal, Stack, Textarea } from "@mantine/core";
+import { Alert, Button, Group, Modal, Stack, Textarea } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
@@ -8,6 +8,7 @@ import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import "dayjs/locale/ja";
+import { useState } from "react";
 import { ApiError } from "@/shared/api/client";
 import { createCookingLog, refreshAfterCookingLogChange } from "./api";
 
@@ -39,6 +40,7 @@ function CookedForm({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const [formError, setFormError] = useState<string | null>(null);
   const today = dayjs().format("YYYY-MM-DD");
   const form = useForm<{ cooked_on: string | null; note: string }>({
     initialValues: { cooked_on: today, note: "" },
@@ -58,6 +60,7 @@ function CookedForm({
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 422) {
+        setFormError(error.message);
         form.setErrors(
           Object.fromEntries(
             Object.entries(error.errors).map(([key, messages]) => [
@@ -76,10 +79,18 @@ function CookedForm({
   });
 
   return (
-    <form noValidate onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form
+      noValidate
+      onSubmit={form.onSubmit((values) => {
+        setFormError(null);
+        save.mutate(values);
+      })}
+    >
       <Stack gap="md">
+        {formError && <Alert color="red">{formError}</Alert>}
         <DatePickerInput
           label="作った日"
+          size="md"
           withAsterisk
           locale="ja"
           firstDayOfWeek={0}
@@ -90,6 +101,7 @@ function CookedForm({
         />
         <Textarea
           label="ひとことメモ"
+          size="md"
           placeholder="例：塩を減らしたらちょうどよかった"
           description="200文字まで"
           inputWrapperOrder={["label", "input", "description", "error"]}

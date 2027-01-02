@@ -4,9 +4,15 @@ use App\Actions\SaveRecipeAction;
 use App\Models\Category;
 use App\Models\Recipe;
 use App\Models\User;
+use App\Support\RecipePhotoStorage;
+use Aws\MockHandler;
+use Aws\S3\Exception\S3Exception;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
+use League\Flysystem\UnableToDeleteFile;
 
 // レシピの完成写真（F-21〜23、詳細設計書 4.6）
 
@@ -304,21 +310,56 @@ describe('編集', function () {
     });
 });
 
-it('本番の S3 の部品が入っていて、期限付きの URL を作れる', function () {
-    // 通信はしない。署名は手元で計算される
-    $url = Storage::build([
-        'driver' => 's3',
+// 本番の S3 と同じ設定の保存先。通信はせず、渡した返事を順番に返す
+function fakeS3(mixed ...$replies): FilesystemAdapter
+{
+    return Storage::build([
+        ...config('filesystems.disks.s3'),
         'key' => 'test-key',
         'secret' => 'test-secret',
         'region' => 'ap-southeast-2',
         'bucket' => 'test-bucket',
-    ])->temporaryUrl('recipes/large/a.webp', now()->addMinutes(60));
+        'retries' => 0,
+        'handler' => new MockHandler($replies),
+    ]);
+}
 
-    expect($url)
-        ->toContain('test-bucket')
-        ->toContain('recipes/large/a.webp')
-        ->toContain('X-Amz-Signature=')
-        ->toContain('X-Amz-Expires=3600');
+describe('本番の S3', function () {
+    it('期限付きの URL は30分ごとに固定し、期限まで30分以上残す', function () {
+        Storage::set(config('filesystems.default'), fakeS3());
+        $photos = new RecipePhotoStorage;
+
+        $this->travelTo('2026-11-07 12:00:01');
+        $first = $photos->largeUrl('a.webp');
+        $this->travelTo('2026-11-07 12:29:59');
+        $sameWindow = $photos->largeUrl('a.webp');
+        $this->travelTo('2026-11-07 12:30:00');
+        $nextWindow = $photos->largeUrl('a.webp');
+
+        expect($first)
+            ->toContain('test-bucket')
+            ->toContain('recipes/large/a.webp')
+            ->toContain('X-Amz-Signature=')
+            // 12:00（日本時間）から60分
+            ->toContain('X-Amz-Date=20261107T030000Z')
+            ->toContain('X-Amz-Expires=3600')
+            // ブラウザに保存させる。ほかの人と共用の場所には保存させない
+            ->toContain('response-cache-control=private%2C%20max-age%3D1800')
+            ->and($sameWindow)->toBe($first)
+            ->and($nextWindow)->not->toBe($first);
+    });
+
+    it('写真の削除に失敗したら、原因をログに残す', function () {
+        Exceptions::fake();
+        Storage::set(config('filesystems.default'), fakeS3(
+            fn ($command) => new S3Exception('断られました', $command),
+            fn ($command) => new S3Exception('断られました', $command),
+        ));
+
+        (new RecipePhotoStorage)->delete('a.webp');
+
+        Exceptions::assertReported(UnableToDeleteFile::class);
+    });
 });
 
 it('写真の URL は署名つきで、期限内だけ見られる', function () {

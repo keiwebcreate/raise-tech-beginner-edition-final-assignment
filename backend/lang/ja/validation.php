@@ -10,6 +10,7 @@ return [
     'confirmed' => ':attributeが確認用と一致しません',
     'email' => ':attributeの形が正しくありません',
     'exists' => ':attributeが正しくありません',
+    'in' => ':attributeが正しくありません',
     'integer' => ':attributeは整数で入力してください',
     'max' => [
         'array' => ':attributeは:max個までにしてください',
@@ -17,6 +18,7 @@ return [
     ],
     'min' => [
         'array' => ':attributeは:min個以上にしてください',
+        'numeric' => ':attributeは:min以上にしてください',
         'string' => ':attributeは:min文字以上にしてください',
     ],
     'regex' => ':attributeの形が正しくありません',
@@ -73,5 +75,11 @@ return [
         'ingredients.*.quantity' => '分量',
         'steps' => '作り方',
         'steps.*.body' => '手順',
+        'q' => 'キーワード',
+        'tag_id' => 'タグ',
+        'favorite' => 'お気に入り',
+        'max_minutes' => '調理時間',
+        'sort' => '並び替え',
+        'page' => 'ページ',
     ],
 ];

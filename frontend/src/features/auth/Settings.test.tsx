@@ -123,10 +123,26 @@ it("サーバーが返した入力の誤りを項目の下に出し、入力は�
   expect(
     await screen.findByText("今のパスワードが違います"),
   ).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("入力に誤りがあります");
   expect(screen.getByLabelText(/^新しいパスワード \*/)).toHaveValue(
     "new-password",
   );
   expect(notifications.show).not.toHaveBeenCalled();
+});
+
+it("入力の誤りでなければ、まとめの表示は出さない（通知で知らせる）", async () => {
+  mockApi(async () => {
+    throw new ApiError(500, "エラーが起きました");
+  });
+  render(<Settings />);
+
+  await fillAndSubmit();
+
+  await waitFor(() => expect(changeCalls()).toHaveLength(1));
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "変更する" })).toBeEnabled(),
+  );
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 it("ログアウトを押すと API を呼び、ログイン画面へ移る", async () => {

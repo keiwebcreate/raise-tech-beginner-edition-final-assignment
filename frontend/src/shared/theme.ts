@@ -32,17 +32,53 @@ const dark: MantineColorsTuple = [
   "#101519",
 ];
 
-// 入力の誤りの赤（画面設計書 3.3）
+// 若菜（わかな）：成功の通知。6番が #4E8A3E、4番がダークモードの #7FBF6A（画面設計書 3.3）
+const green: MantineColorsTuple = [
+  "#f0f7ed",
+  "#e0eedb",
+  "#c2dcb8",
+  "#a0cb90",
+  "#7fbf6a",
+  "#63a150",
+  "#4e8a3e",
+  "#427535",
+  "#37622c",
+  "#2c4f23",
+];
+
+// 赤：危険な操作・エラー。6番が #C4392D、4番がダークモードの #F07167（画面設計書 3.3）
+const red: MantineColorsTuple = [
+  "#fdf0ee",
+  "#fae0dd",
+  "#f5c0ba",
+  "#f29990",
+  "#f07167",
+  "#d95448",
+  "#c4392d",
+  "#a92f24",
+  "#8d271e",
+  "#722018",
+];
+
+// Mantine が自動で選ぶ番号では画面設計書 3.3 の色にならない所を、決めた色にする。
+// ダークモードの赤いボタンだけは、白い文字が読めるよう濃い赤（6番）のままにする
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
-  light: { "--mantine-color-error": "#c4392d" },
-  dark: { "--mantine-color-error": "#f07167" },
+  light: {
+    "--mantine-color-error": red[6],
+    "--mantine-color-red-light-color": red[6],
+  },
+  dark: {
+    "--mantine-color-error": red[4],
+    "--mantine-color-red-light-color": red[4],
+    "--mantine-color-green-filled": green[4],
+  },
 });
 
 export const theme = createTheme({
   primaryColor: "mikan",
   primaryShade: { light: 6, dark: 6 },
-  colors: { mikan, dark },
+  colors: { mikan, green, red, dark },
   // 文字の色は藍墨（あいずみ）。蜜柑のボタンの上の文字も、自動でこの色になる
   black: "#25323c",
   autoContrast: true,
