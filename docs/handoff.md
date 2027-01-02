@@ -14,12 +14,12 @@
 | 文書 | 版 | 状態 |
 |---|---|---|
 | [requirements.md](requirements.md)（要件定義書） | 1.3 | 実装の結果に合わせて更新（2027-01-02） |
-| [tech-stack.md](tech-stack.md)（技術スタック） | 1.3 | 実際の版に合わせて更新（2027-01-02） |
+| [tech-stack.md](tech-stack.md)（技術スタック） | 1.4 | 実際の版に合わせて更新（2027-01-02） |
 | [screen-design.md](screen-design.md)（画面設計書）＋ [mockups/](mockups/index.html) | 1.7 | 実装に合わせて訂正（2027-01-02） |
 | [database-design.md](database-design.md)（テーブル設計書） | 1.1 | 照合順序を変更（2026-11-03） |
 | [api-design.md](api-design.md)（API 設計書） | 1.2 | 実装に合わせて追記（2027-01-02） |
 | [aws-design.md](aws-design.md)（AWS 構成設計書） | 1.7 | 環境を消したことを追記（2027-01-02） |
-| [detailed-design.md](detailed-design.md)（詳細設計書） | 1.12 | 実装に合わせて訂正（2027-01-02） |
+| [detailed-design.md](detailed-design.md)（詳細設計書） | 1.13 | 実装に合わせて訂正（2027-01-02） |
 
 ## GitHub の設定
 
@@ -60,7 +60,7 @@
 - AWS 段階2が完了（イシュー #48）：RDS・S3 2つ・Parameter Store・EC2 の権限。S3 の部品 `league/flysystem-aws-s3-v3` を追加。Symfony を脆弱性の修正版 8.1.11 に更新
 - AWS 段階3が完了（イシュー #50）：`deploy.yml`・`deploy/`、デプロイ専用の IAM ユーザー、本番の持ち主（ユーザーが作成）
 - AWS 段階4が完了（イシュー #53）：CloudFront、秘密のヘッダー、本当の接続元の IP。ユーザーがブラウザでログイン・写真つきの登録・表示・ログアウトを確認。**公開まで全部終わり**
-- 提出のあとの見直し（2027-01-02）：編集中の入力が消える不具合を修正（イシュー #61）、設計書・README の食い違いと古い記載を訂正（イシュー #63）、入力欄の大きさ・色・誤りの表示・写真の URL・守りのヘッダーなどを改善（イシュー #65）。写真の URL の固定と Nginx のヘッダーは、本物の AWS では確かめていない
+- 提出のあとの見直し（2027-01-02）：編集中の入力が消える不具合を修正（イシュー #61）、設計書・README の食い違いと古い記載を訂正（イシュー #63）、入力欄の大きさ・色・誤りの表示・写真の URL・守りのヘッダーなどを改善（イシュー #65）。写真の URL の固定と Nginx のヘッダーは、本物の AWS では確かめていない。弱点の修正が出ている部品を更新（イシュー #67）。`composer audit`・`npm audit` は0件
 
 ## 開発環境のメモ（詳細設計書 3章・README「開発環境の作り方」）
 
@@ -75,6 +75,7 @@
 - 開発用の DB には、確認で作ったレシピが入っている（`肉じゃが` など）。消してよい
 - 手元に Playwright のブラウザを入れていないので、通しのテストは入っている Chrome で動かす（`node_modules/.cache/pw-local.config.cjs`。Git に入らない。消えたら作り直す）。WebKit・Firefox は CI で確かめる
 - 通しのテストを手元で動かすときは、開発用の DB にレシピが増えないよう `recipe_app_test` につなぐ。`$env:DB_DATABASE='recipe_app_test'` のあと `backend/serve.ps1` で起動する（`php85 artisan serve` は環境変数の `DB_DATABASE` を子プロセスに渡さないので使えない）。テストで保存した写真は `backend/storage/app/private/recipes/` に残る（Git に入らない）。Pest を動かすと空になるので、そのあとカテゴリのシーダーとテスト用の持ち主を入れ直す
+- Larastan は `--memory-limit=1G` を付けて動かす。付けないと、キャッシュがないときに PHP のメモリの上限（128MB）で止まることがある
 - `password.spec.ts` は持ち主のパスワードを変えて、最後に元へ戻す。途中で失敗すると変わったままになるので、そのときはテスト用の持ち主を入れ直す
 - `claude-security` のスキャンには Workflow ツールが要る。使えないセッションでは `security-review` で見直す
 

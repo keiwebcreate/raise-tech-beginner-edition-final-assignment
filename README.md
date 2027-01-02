@@ -173,7 +173,7 @@ Windows 11 で作っています。くわしくは [詳細設計書 3章](docs/d
 | 対象 | コマンド |
 |---|---|
 | Laravel のテスト（Pest） | `php85 artisan test` |
-| Laravel の書き方（Pint）・型（Larastan） | `php85 vendor/bin/pint --test`・`php85 vendor/bin/phpstan analyse` |
+| Laravel の書き方（Pint）・型（Larastan） | `php85 vendor/bin/pint --test`・`php85 vendor/bin/phpstan analyse --memory-limit=1G` |
 | Next.js のテスト（Vitest） | `npm test` |
 | Next.js の書き方・型（Biome・TypeScript） | `npm run lint`・`npm run typecheck` |
 | 通しのテスト（Playwright） | `npx playwright install`（最初の1回）→ 下の手順で3つを起動し、`npm run e2e` |
